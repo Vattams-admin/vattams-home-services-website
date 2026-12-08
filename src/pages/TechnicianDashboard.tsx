@@ -2241,7 +2241,7 @@ function ProfileSection({
   technician: Technician;
   profileScore: number;
 }) {
-  const [photoFailed, setPhotoFailed] = useState(false);
+  const [failedPhotoUrl, setFailedPhotoUrl] = useState<string | null>(null);
 
   return (
     <div className="space-y-6">
@@ -2258,7 +2258,7 @@ function ProfileSection({
       {/* PROFILE HEADER */}
       <div className="bg-white rounded-2xl border border-[#e8e1d2] p-6">
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5">
-          {technician.profile_photo_url && !photoFailed ? (
+          {technician.profile_photo_url && technician.profile_photo_url !== failedPhotoUrl ? (
             <img
               src={
                 technician.profile_photo_url
@@ -2267,7 +2267,8 @@ function ProfileSection({
                 technician.full_name
               }
               className="w-24 h-24 rounded-2xl object-cover border border-[#e8e1d2]"
-              onError={() => setPhotoFailed(true)}
+              referrerPolicy="no-referrer"
+              onError={() => setFailedPhotoUrl(technician.profile_photo_url)}
             />
           ) : (
             <div className="w-24 h-24 rounded-2xl bg-orange-100 text-[#a47c00] flex items-center justify-center text-3xl font-extrabold">

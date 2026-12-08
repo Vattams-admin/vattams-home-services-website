@@ -36,7 +36,8 @@
     "test:admin-auth-request-size": "node scripts/admin-auth-request-size-check.mjs",
     "test:admin-data-sensitive-redaction": "node scripts/admin-data-sensitive-redaction-check.mjs",
     "test:free-technician-onboarding": "node scripts/free-technician-onboarding-check.mjs",
-    "test:preview-backend-isolation": "node scripts/preview-backend-isolation-check.mjs"
+    "test:preview-backend-isolation": "node scripts/preview-backend-isolation-check.mjs",
+    "test:technician-private-photo": "node scripts/technician-private-photo-check.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",

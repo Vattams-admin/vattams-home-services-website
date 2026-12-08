@@ -1,3 +1,4 @@
+import { resolveProfilePhotoPath, signProfilePhoto } from "../_shared/technician-profile-photo.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import bcrypt from "npm:bcryptjs@2.4.3";
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
@@ -49,7 +50,7 @@ interface DocUrlBody {
   admin_id: string;
   admin_session_token?: string;
   technician_id: string;
-  doc_type: "aadhaar" | "pan" | "dl";
+  doc_type: "aadhaar" | "pan" | "dl" | "profile_photo";
 }
 
 function generateEmailOtp(): string {
@@ -305,7 +306,7 @@ async function uploadKycDocument(supabase: ReturnType<typeof createClient>, req:
 
   const { data, error } = await supabase.storage.from(bucket).upload(objectPath, bytes, {
     contentType: detected.mime,
-    cacheControl: "3600",
+    cacheControl: isProfilePhoto ? "0" : "3600",
     upsert: isProfilePhoto,
   });
   if (error || !data) {
@@ -317,10 +318,6 @@ async function uploadKycDocument(supabase: ReturnType<typeof createClient>, req:
     return otpJson({ error: "Secure document storage is temporarily unavailable. Please try again." }, 503);
   }
 
-  if (isProfilePhoto) {
-    const { data: publicData } = supabase.storage.from("technician-photos").getPublicUrl(data.path);
-    return otpJson({ success: true, path: data.path, public_url: publicData.publicUrl, doc_type: docType });
-  }
   return otpJson({ success: true, path: data.path, doc_type: docType });
 }
 
@@ -370,14 +367,13 @@ async function resolveKycPaths(
   const photoMatches = photoFiles.filter((item) => item.name.toLowerCase() === "profile_photo");
   if (photoMatches.length !== 1) return null;
   const photoPath = draftId + "/" + photoMatches[0].name;
-  const { data: publicPhoto } = supabase.storage.from("technician-photos").getPublicUrl(photoPath);
 
   return {
     sessionId: session.id,
     aadhaar_url: aadhaar,
     pan_url: pan,
     dl_url: findPath("dl"),
-    profile_photo_url: publicPhoto.publicUrl,
+    profile_photo_url: photoPath,
   };
 }
 
@@ -801,11 +797,11 @@ async function handleLogin(supabase: ReturnType<typeof createClient>, body: Logi
     );
   }
 
-  const safeTech = { ...technician };
+  const safeTech = { ...technician, profile_photo_url: await signProfilePhoto(supabase.storage, technician.profile_photo_url, Deno.env.get("SUPABASE_URL")!) };
   delete (safeTech as typeof technician & { password_hash?: string }).password_hash;
   return new Response(
     JSON.stringify({ technician: safeTech, sessionToken, expiresAt }),
-    { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+    { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" } },
   );
 }
 
@@ -843,7 +839,8 @@ async function requireActiveAdmin(
     console.error("Technician KYC admin session lookup failed:", sessionError.message);
     throw new Error("KYC_ADMIN_SESSION_LOOKUP_FAILED");
   }
-  if (!session || session.admin_id !== adminId || new Date(session.expires_at).getTime() <= Date.now()) return null;
+  const expiresAt = Date.parse(session?.expires_at ?? "");
+  if (!session || session.admin_id !== adminId || !Number.isFinite(expiresAt) || expiresAt <= Date.now()) return null;
 
   const { data, error } = await supabase
     .from("admin_users")
@@ -865,6 +862,7 @@ const DOC_COLUMN: Record<DocUrlBody["doc_type"], string> = {
   aadhaar: "aadhaar_url",
   pan: "pan_url",
   dl: "dl_url",
+  profile_photo: "profile_photo_url",
 };
 
 async function handleDocUrl(supabase: ReturnType<typeof createClient>, body: DocUrlBody) {
@@ -887,7 +885,7 @@ async function handleDocUrl(supabase: ReturnType<typeof createClient>, body: Doc
     );
   }
 
-  if (!technician_id || !doc_type || !DOC_COLUMN[doc_type]) {
+  if (!technician_id || !doc_type || !Object.hasOwn(DOC_COLUMN, doc_type)) {
     return new Response(
       JSON.stringify({ error: "Missing or invalid technician_id / doc_type" }),
       { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
@@ -916,6 +914,13 @@ async function handleDocUrl(supabase: ReturnType<typeof createClient>, body: Doc
       JSON.stringify({ error: "This document was not uploaded by the technician." }),
       { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
+  }
+
+  if (doc_type === "profile_photo") {
+    const url = Deno.env.get("SUPABASE_URL")!;
+    if (!resolveProfilePhotoPath(path, url)) return otpJson({ error: "Profile photo does not have a supported Storage reference." }, 410);
+    const photo = await signProfilePhoto(supabase.storage, path, url);
+    return photo ? otpJson({ url: photo }) : otpJson({ error: "Unable to open the profile photo right now." }, 503);
   }
 
   if (/^https?:\/\//i.test(path)) {

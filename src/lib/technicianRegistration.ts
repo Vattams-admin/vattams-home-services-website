@@ -340,28 +340,9 @@ export function validateFile(file: File): string | null {
   return null;
 }
 
-// Documents split across two buckets:
-// - `technician-docs`   → PRIVATE (Aadhaar, PAN, Driving Licence). Never
-//   exposed via public URL. We store the object PATH in the technician
-//   record, not a URL. Only the service_role (used by edge functions /
-//   admin tooling) can read these back, via a signed URL.
-// - `technician-photos` → PUBLIC (profile photo only). This is displayed
-//   directly as <img src> in the technician dashboard/admin, so it stays
-//   on a public bucket and we store the full public URL for it.
+// Registration uploads are draft-bound and return object paths only.
 export type DocType = 'aadhaar' | 'pan' | 'dl' | 'profile_photo';
 
-const PRIVATE_DOC_TYPES: DocType[] = ['aadhaar', 'pan', 'dl'];
-
-/**
- * Uploads KYC documents and profile photos through technician-auth. The
- * browser receives only a short-lived registration-scoped capability; the
- * capability is stored server-side as a SHA-256 hash. The service-role key
- * never leaves the Edge Function. KYC files remain private; profile photos
- * are written server-side to the public-read photo bucket.
- *
- * Returns private Storage object paths for KYC documents and a public URL
- * for the profile photo.
- */
 const KYC_UPLOAD_SESSION_KEY = 'vattams_technician_kyc_upload_session_v1';
 
 type KycUploadSession = {
@@ -428,7 +409,6 @@ export function uploadDocumentWithProgress(
       return;
     }
 
-    const isPrivateKyc = PRIVATE_DOC_TYPES.includes(docType);
     if (docType === 'profile_photo' && !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
       reject(new Error('Profile photos must be JPG, PNG, or WebP images.'));
       return;
@@ -459,17 +439,11 @@ export function uploadDocumentWithProgress(
           let result: Record<string, unknown> = {};
           try { result = JSON.parse(xhr.responseText) as Record<string, unknown>; } catch { /* handled below */ }
           onProgress?.(100);
-          if (isPrivateKyc) {
-            if (typeof result.path !== 'string' || !result.path) {
-              reject(new Error('Secure upload service returned an invalid document path.'));
-              return;
-            }
-            resolve(result.path);
-          } else if (typeof result.public_url === 'string' && result.public_url) {
-            resolve(result.public_url);
-          } else {
-            reject(new Error('Secure upload service returned an invalid profile photo URL.'));
+          if (typeof result.path !== 'string' || !result.path) {
+            reject(new Error('Secure upload service returned an invalid file path.'));
+            return;
           }
+          resolve(result.path);
         } else {
           let message = `Upload failed (${xhr.status}). Please try again.`;
           try {

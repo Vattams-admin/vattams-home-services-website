@@ -147,7 +147,7 @@ export default function AdminDashboard() {
   // are short-lived signed URLs fetched on demand from the technician-auth
   // edge function's `doc-url` action (service_role only — the private
   // technician-docs bucket has no anon SELECT policy).
-  const [, setDocUrls] = useState<Record<string, string>>({});
+  const [photoPreview, setPhotoPreview] = useState<{ technicianId: string; url: string } | null>(null);
   const [docLoading, setDocLoading] = useState<
     Record<string, boolean>
   >({});
@@ -1019,7 +1019,7 @@ export default function AdminDashboard() {
   // than supabase.storage directly.
   const viewTechnicianDoc = async (
     technicianId: string,
-    docType: 'aadhaar' | 'pan' | 'dl'
+    docType: 'aadhaar' | 'pan' | 'dl' | 'profile_photo'
   ) => {
     setDocErrors((prev) => ({ ...prev, [docType]: '' }));
     setDocLoading((prev) => ({ ...prev, [docType]: true }));
@@ -1048,8 +1048,11 @@ export default function AdminDashboard() {
         throw new Error(data.error || 'Unable to load document.');
       }
 
-      setDocUrls((prev) => ({ ...prev, [docType]: data.url }));
-      window.open(data.url, '_blank', 'noopener,noreferrer');
+      if (docType === 'profile_photo') {
+        setPhotoPreview({ technicianId, url: data.url });
+      } else {
+        window.open(data.url, '_blank', 'noopener,noreferrer');
+      }
     } catch (err) {
       setDocErrors((prev) => ({
         ...prev,
@@ -1454,7 +1457,7 @@ export default function AdminDashboard() {
 
               <button
                 onClick={() => {
-                  setDocUrls({});
+                  setPhotoPreview(null);
                   setDocErrors({});
                   setSelectedTech(t);
                 }}
@@ -2108,28 +2111,21 @@ export default function AdminDashboard() {
             </div>
 
             <div className="space-y-2">
-              {selectedTech.profile_photo_url && (
-                <div className="flex items-center gap-3 border border-gray-100 rounded-xl p-2.5">
-                  <img
-                    src={selectedTech.profile_photo_url}
-                    alt="Profile"
-                    className="w-10 h-10 rounded-lg object-cover shrink-0 bg-gray-100"
-                  />
-                  <span className="text-sm font-semibold text-gray-700 flex-1">
-                    Profile Photo
-                  </span>
-                  <a
-                    href={selectedTech.profile_photo_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-700"
-                  >
-                    <ExternalLink size={12} /> Open
-                  </a>
-                </div>
+              {photoPreview?.technicianId === selectedTech.id && (
+                <img
+                  src={photoPreview.url}
+                  alt="Technician profile photo"
+                  className="max-h-56 w-full rounded-xl object-contain bg-gray-50"
+                  referrerPolicy="no-referrer"
+                  onError={() => {
+                    setPhotoPreview(null);
+                    setDocErrors((prev) => ({ ...prev, profile_photo: 'Photo unavailable. Select View to try again.' }));
+                  }}
+                />
               )}
 
               {([
+                ['profile_photo', 'Profile Photo', Boolean(selectedTech.profile_photo_url)],
                 ['aadhaar', 'Aadhaar Card', selectedTech.has_aadhaar],
                 ['pan', 'PAN Card', selectedTech.has_pan],
                 ['dl', 'Driving License', selectedTech.has_dl],

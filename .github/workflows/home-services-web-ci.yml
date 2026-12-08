@@ -59,6 +59,7 @@ jobs:
       - run: npm run test:customer-data-input-validation
       - run: npm run test:technician-data-query-errors
       - run: npm run test:technician-photo-upload
+      - run: npm run test:technician-private-photo
       - run: npm run test:notification-push-retry-worker
       - run: npm run test:push-delivery-ledger
       - run: npm run test:atomic-push-dispatch-claim
