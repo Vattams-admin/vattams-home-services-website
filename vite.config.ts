@@ -20,8 +20,9 @@ function configureFcmServiceWorker(env: Record<string, string>) {
   return {
     name: 'configure-fcm-service-worker',
     apply: 'build' as const,
-    writeBundle() {
-      const workerPath = resolve(process.cwd(), 'dist/firebase-messaging-sw.js');
+    writeBundle({ dir }: { dir?: string }) {
+      const outputDir = resolve(process.cwd(), dir ?? 'dist');
+      const workerPath = resolve(outputDir, 'firebase-messaging-sw.js');
       const publicWorkerPath = resolve(process.cwd(), 'public/firebase-messaging-sw.js');
       let worker: string;
       try {
@@ -31,7 +32,7 @@ function configureFcmServiceWorker(env: Record<string, string>) {
         // that copy having completed before this closeBundle hook runs.
         try {
           worker = readFileSync(publicWorkerPath, 'utf8');
-          mkdirSync(resolve(process.cwd(), 'dist'), { recursive: true });
+          mkdirSync(outputDir, { recursive: true });
         } catch {
           throw new Error(
             'FCM service worker is missing from both dist/ and public/.',
@@ -61,8 +62,8 @@ function prerenderSeoPages() {
   return {
     name: 'prerender-public-seo-pages',
     apply: 'build' as const,
-    writeBundle() {
-      const outputDir = resolve(process.cwd(), 'dist');
+    writeBundle({ dir }: { dir?: string }) {
+      const outputDir = resolve(process.cwd(), dir ?? 'dist');
       const template = readFileSync(resolve(outputDir, 'index.html'), 'utf8');
 
       const renderPage = (options: {
@@ -205,9 +206,45 @@ function prerenderSeoPages() {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
+  const branch = process.env.CF_PAGES_BRANCH;
+  const url = env.VITE_SUPABASE_URL?.trim();
+  const key = env.VITE_SUPABASE_ANON_KEY?.trim();
+  const productionUrl = 'https://nfcibyprftnowaiwlxxc.supabase.co';
+  // Public anon browser key, never a service role or provider secret.
+  const productionAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5mY2lieXByZnRub3dhaXdseHhjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM4ODMzOTgsImV4cCI6MjA5OTQ1OTM5OH0.5ZMjWYOuRBKNKG3ZonXXOBAfBapm54naphNXrHxq16k';
+  const productionHost = 'nfcibyprftnowaiwlxxc.supabase.co';
+  if (Boolean(url) !== Boolean(key)) {
+    throw new Error('Set both VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY, or neither.');
+  }
+  if (key) {
+    let role: unknown;
+    try {
+      const payload = key.split('.')[1];
+      role = payload ? JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')).role : undefined;
+    } catch {
+      // Publishable keys are opaque; only JWT anon and publishable keys are accepted.
+    }
+    if (role !== 'anon' && !key.startsWith('sb_publishable_')) {
+      throw new Error('VITE_SUPABASE_ANON_KEY must be a public Supabase key.');
+    }
+  }
+  if (branch && branch !== 'main') {
+    if (!url || !key) throw new Error('Cloudflare preview requires a separate Supabase URL and public anon key.');
+    const target = new URL(url);
+    if (target.protocol !== 'https:' || target.hostname === productionHost) {
+      throw new Error('Cloudflare preview must use a non-production HTTPS Supabase project.');
+    }
+  }
+  if (branch === 'main' && url && new URL(url).hostname !== productionHost) {
+    throw new Error('The production Pages branch must use the Marketplace production Supabase project.');
+  }
   const devHost = env.VITE_DEV_HOST || '127.0.0.1';
   const previewHost = env.VITE_PREVIEW_HOST || '127.0.0.1';
   return {
+    define: {
+      __VATTAMS_SUPABASE_URL__: JSON.stringify(url?.replace(/\/$/, '') || productionUrl),
+      __VATTAMS_SUPABASE_ANON_KEY__: JSON.stringify(key || productionAnonKey),
+    },
     plugins: [react(), configureFcmServiceWorker(env), prerenderSeoPages()],
   resolve: {
     alias: {

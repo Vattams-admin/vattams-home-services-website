@@ -1,3 +1,4 @@
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from '@/lib/supabase';
 import { getMessagingInstance, firebaseVapidKey } from './firebase-config';
 import { getToken, onMessage, deleteToken, Messaging } from 'firebase/messaging';
 
@@ -56,11 +57,11 @@ function sessionFor(userType: UserType): { token: string; id: string } | null {
 }
 
 async function fcmData(body: Record<string, unknown>): Promise<Record<string, unknown>> {
-  const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/fcm-data`, {
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/fcm-data`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
     },
     body: JSON.stringify(body),
   });

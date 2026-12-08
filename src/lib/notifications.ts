@@ -2,9 +2,11 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from '@/lib/supabase';
 import { adminData } from '@/lib/adminData';
 
 export type NotificationRecipientType = 'customer' | 'technician' | 'admin';
+export type TechnicianNotificationSource = 'wallet' | 'job';
 export type NotificationStatus = 'sent' | 'delivered' | 'read' | 'failed';
 
 export interface NotificationRow {
+  technicianSource?: TechnicianNotificationSource;
   id: string;
   recipient_type: NotificationRecipientType;
   recipient_id: string;
@@ -152,18 +154,42 @@ export async function fetchNotifications(recipientType: NotificationRecipientTyp
     const parsed: unknown = await response.json().catch(() => null);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return [];
     const data = parsed as Record<string, unknown>;
-    const rows = recipientType === 'technician' ? data.jobNotifications : data.notifications;
-    return Array.isArray(rows) ? rows.filter((row): row is NotificationRow =>
-      Boolean(row && typeof row === 'object'
-        && typeof (row as NotificationRow).id === 'string'
-        && (row as NotificationRow).id.trim()
-        && typeof (row as NotificationRow).title === 'string'
-        && typeof (row as NotificationRow).message === 'string'
-        && typeof (row as NotificationRow).recipient_id === 'string'
-        && typeof (row as NotificationRow).is_read === 'boolean'
-        && typeof (row as NotificationRow).created_at === 'string'
-        && Number.isFinite(Date.parse((row as NotificationRow).created_at)))
-    ).slice(0, safeLimit) : [];
+    const validRows = (rows: unknown): NotificationRow[] => Array.isArray(rows)
+      ? rows.filter((row): row is NotificationRow => Boolean(row && typeof row === 'object'
+        && typeof row.id === 'string' && row.id.trim()
+        && typeof row.title === 'string' && typeof row.message === 'string'
+        && typeof row.is_read === 'boolean' && typeof row.created_at === 'string'
+        && Number.isFinite(Date.parse(row.created_at))))
+      : [];
+    if (recipientType === 'customer') {
+      // The customer endpoint already scopes the account query and returns a minimal row.
+      return validRows(data.notifications).slice(0, safeLimit).map(row => ({
+        ...row, recipient_type: 'customer', recipient_id: recipientId,
+        reference_type: row.reference_type ?? null, reference_id: row.reference_id ?? null,
+        channels: row.channels ?? ['in_app'], status: row.status ?? (row.is_read ? 'read' : 'sent'),
+        read_at: row.read_at ?? null, updated_at: row.updated_at ?? row.created_at,
+      }));
+    }
+    const jobs = validRows(data.jobNotifications)
+      .filter(row => row.recipient_type === 'technician' && row.recipient_id === recipientId)
+      .map(row => ({ ...row, technicianSource: 'job' as const }));
+    const wallet = validRows(data.notifications)
+      .filter(row => (row as NotificationRow & { technician_id?: string }).technician_id === recipientId)
+      .map(row => ({
+        ...row,
+        recipient_type: 'technician' as const,
+        recipient_id: recipientId,
+        reference_type: row.reference_type ?? null,
+        reference_id: row.reference_id ?? null,
+        channels: row.channels ?? ['in_app'],
+        status: row.is_read ? 'read' as const : 'sent' as const,
+        read_at: row.read_at ?? null,
+        updated_at: row.updated_at ?? row.created_at,
+        technicianSource: 'wallet' as const,
+      }));
+    return [...jobs, ...wallet]
+      .sort((left, right) => Date.parse(right.created_at) - Date.parse(left.created_at))
+      .slice(0, safeLimit);
   } catch { return []; }
 }
 
@@ -206,15 +232,20 @@ export async function fetchUnreadCount(recipientType: NotificationRecipientType,
   }
 }
 
-export async function markAsRead(notificationId: string): Promise<boolean> {
+export async function markAsRead(notificationId: string, recipientType: NotificationRecipientType, technicianSource?: TechnicianNotificationSource): Promise<boolean> {
   if (typeof notificationId !== 'string' || !notificationId.trim() || notificationId.length > 200) {
     return false;
   }
   try {
     const adminToken = sessionStorage.getItem('vattams_admin');
-    if (adminToken) { await adminData('notification_read', { notification_id: notificationId }); return true; }
+    if (recipientType === 'admin') {
+      if (!adminToken) return false;
+      await adminData('notification_read', { notification_id: notificationId });
+      return true;
+    }
     const techToken = sessionStorage.getItem('vattams_technician_session');
-    if (techToken) {
+    if (recipientType === 'technician') {
+      if (!techToken || (technicianSource !== 'job' && technicianSource !== 'wallet')) return false;
       const res = await fetch(`${SUPABASE_URL}/functions/v1/technician-data`, {
         method: 'POST',
         headers: {
@@ -225,10 +256,7 @@ export async function markAsRead(notificationId: string): Promise<boolean> {
           action: 'notification_read',
           session_token: techToken,
           notification_id: notificationId,
-          // fetchNotifications() returns technician_notifications as jobNotifications.
-          // The gateway's wallet source maps to technician_notifications;
-          // job maps to the separate notifications table.
-          source: 'wallet',
+          source: technicianSource,
         }),
       });
       return res.ok;

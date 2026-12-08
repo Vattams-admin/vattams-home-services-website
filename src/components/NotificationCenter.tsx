@@ -111,10 +111,10 @@ export default function NotificationCenter({ recipientType, recipientId }: Notif
     return () => document.removeEventListener('mousedown', handleClick);
   }, []);
 
-  const handleMarkRead = async (id: string) => {
-    const ok = await markAsRead(id);
+  const handleMarkRead = async (row: NotificationRow) => {
+    const ok = await markAsRead(row.id, recipientType, row.technicianSource);
     if (ok) {
-      setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, is_read: true, status: 'read' as const, read_at: new Date().toISOString() } : n)));
+      setNotifications((prev) => prev.map((n) => (n.id === row.id && n.technicianSource === row.technicianSource ? { ...n, is_read: true, status: 'read' as const, read_at: new Date().toISOString() } : n)));
       setUnreadCount((prev) => Math.max(0, prev - 1));
     }
   };
@@ -189,7 +189,7 @@ export default function NotificationCenter({ recipientType, recipientId }: Notif
             ) : (
               <div className="divide-y divide-gray-50">
                 {notifications.map((n) => (
-                  <div key={n.id} className={`group flex items-start gap-3 px-4 py-3 hover:bg-gray-50 transition-colors ${!n.is_read ? 'bg-blue-50/50' : ''}`}>
+                  <div key={`${n.technicianSource ?? recipientType}:${n.id}`} className={`group flex items-start gap-3 px-4 py-3 hover:bg-gray-50 transition-colors ${!n.is_read ? 'bg-blue-50/50' : ''}`}>
                     <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${typeIconColor[n.type] ?? 'bg-gray-100 text-gray-500'}`}>
                       <Bell size={14} />
                     </div>
@@ -203,7 +203,7 @@ export default function NotificationCenter({ recipientType, recipientId }: Notif
                         <span className="text-xs text-gray-400">{timeAgo(n.created_at)}</span>
                         <div className="flex items-center gap-1">
                           {!n.is_read && (
-                            <button onClick={() => handleMarkRead(n.id)} title="Mark as read" aria-label="Mark notification as read"
+                            <button onClick={() => handleMarkRead(n)} title="Mark as read" aria-label="Mark notification as read"
                               className="p-1 rounded hover:bg-blue-100 text-blue-600">
                               <CheckCheck size={13} />
                             </button>

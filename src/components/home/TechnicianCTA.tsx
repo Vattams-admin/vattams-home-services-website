@@ -32,11 +32,11 @@ export default function TechnicianCTA() {
                 className="group inline-flex items-center gap-2 px-7 py-3.5 bg-gold-400 hover:bg-gold-300 text-navy-950 font-bold text-sm rounded-xl shadow-lg shadow-gold-900/20 transition-all duration-300"
               >
                 <Briefcase size={17} />
-                Join for ₹49
+                Register for Free
                 <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
               </button>
               <p className="mt-4 text-xs text-navy-100/45">
-                ₹49 one-time joining fee • Job availability depends on eligibility and matching
+                No joining fee • Job availability depends on eligibility and matching
               </p>
             </div>
 
