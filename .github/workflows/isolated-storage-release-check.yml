@@ -1,0 +1,56 @@
+name: Marketplace isolated Storage release check
+
+on:
+  push:
+    branches: [vattams-release-preview-20261208]
+    paths:
+      - .github/workflows/isolated-storage-release-check.yml
+      - scripts/technician-storage-integration.mjs
+      - supabase/migrations/**
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-storage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.12.0'
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13
+        with:
+          version: '3.5.0'
+      - name: Prepare a fresh local-only Supabase project
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -z "${SUPABASE_ACCESS_TOKEN:-}"
+          target="$RUNNER_TEMP/vattams-isolated-storage"
+          mkdir -p "$target"
+          supabase --workdir "$target" init
+          mkdir -p "$target/supabase/migrations"
+          cp supabase/migrations/20260804003828_*.sql \
+             supabase/migrations/20260812120000_*.sql \
+             supabase/migrations/20261031120000_*.sql \
+             supabase/migrations/20261101090000_*.sql \
+             supabase/migrations/20261105200000_*.sql \
+             supabase/migrations/20261208075951_*.sql "$target/supabase/migrations/"
+      - name: Start local Postgres and Storage
+        shell: bash
+        run: |
+          set -euo pipefail
+          target="$RUNNER_TEMP/vattams-isolated-storage"
+          supabase --workdir "$target" start -x realtime,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > "$target/start.log" 2>&1 || {
+            tail -40 "$target/start.log"
+            exit 1
+          }
+          supabase --workdir "$target" status -o json > "$target/status.json"
+      - name: Exercise real object permissions and signed-link expiry
+        run: |
+          npm ci --no-audit --no-fund
+          node scripts/technician-storage-integration.mjs "$RUNNER_TEMP/vattams-isolated-storage/status.json"
