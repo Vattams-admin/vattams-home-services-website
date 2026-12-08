@@ -16,6 +16,9 @@ try {
   const missing = build({});
   assert.notEqual(missing.status, 0);
   assert.match(missing.stderr, /preview requires a separate Supabase URL/);
+  const vercel = build({ CF_PAGES_BRANCH: '', VERCEL_ENV: 'preview' });
+  assert.notEqual(vercel.status, 0);
+  assert.match(vercel.stderr, /preview requires a separate Supabase URL/);
   const prod = build({ VITE_SUPABASE_URL: 'https://' + productionHost, VITE_SUPABASE_ANON_KEY: 'sb_publishable_fixture' });
   assert.notEqual(prod.status, 0);
   assert.match(prod.stderr, /must use a non-production HTTPS/);

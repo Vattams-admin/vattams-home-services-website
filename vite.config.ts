@@ -207,6 +207,7 @@ function prerenderSeoPages() {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const branch = process.env.CF_PAGES_BRANCH;
+  const isPreview = process.env.VERCEL_ENV === 'preview' || Boolean(branch && branch !== 'main');
   const url = env.VITE_SUPABASE_URL?.trim();
   const key = env.VITE_SUPABASE_ANON_KEY?.trim();
   const productionUrl = 'https://nfcibyprftnowaiwlxxc.supabase.co';
@@ -228,11 +229,11 @@ export default defineConfig(({ mode }) => {
       throw new Error('VITE_SUPABASE_ANON_KEY must be a public Supabase key.');
     }
   }
-  if (branch && branch !== 'main') {
-    if (!url || !key) throw new Error('Cloudflare preview requires a separate Supabase URL and public anon key.');
+  if (isPreview) {
+    if (!url || !key) throw new Error('Deployment preview requires a separate Supabase URL and public anon key.');
     const target = new URL(url);
     if (target.protocol !== 'https:' || target.hostname === productionHost) {
-      throw new Error('Cloudflare preview must use a non-production HTTPS Supabase project.');
+      throw new Error('Deployment preview must use a non-production HTTPS Supabase project.');
     }
   }
   if (branch === 'main' && url && new URL(url).hostname !== productionHost) {

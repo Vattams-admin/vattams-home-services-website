@@ -1,6 +1,6 @@
 # Marketplace release preview
 
-The production Pages branch is `main`. On any other Cloudflare Pages branch,
+The production Pages branch is `main`. On any other Cloudflare Pages branch or Vercel preview,
 the build requires both `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` for a
 separate staging project. The preview build rejects the production host even
 when a preview variable is set. Configure only the public anon key in Pages;
