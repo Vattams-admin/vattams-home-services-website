@@ -19,7 +19,7 @@ const customerBenefits = [
   {
     icon: ClipboardCheck,
     title: 'Clear job milestones',
-    description: 'Booking and technician job steps use status updates and OTP verification where required in the workflow.',
+    description: 'Track service progress through booking and technician status updates.',
   },
   {
     icon: MessageCircle,

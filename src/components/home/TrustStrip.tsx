@@ -2,7 +2,7 @@ import { ShieldCheck, BadgeCheck, MapPin, HeartHandshake, LucideIcon } from 'luc
 import IconBadge from '@/components/IconBadge';
 
 const values: { icon: LucideIcon; label: string; desc: string }[] = [
-  { icon: ShieldCheck, label: 'OTP Job Checks', desc: 'At supported checkpoints' },
+  { icon: ShieldCheck, label: 'Job Status Updates', desc: 'Track service progress' },
   { icon: BadgeCheck, label: 'Clear Price Breakdown', desc: 'Base price and checkout fees' },
   { icon: MapPin, label: 'Current Booking Areas', desc: 'Chennai and Coimbatore' },
   { icon: HeartHandshake, label: 'Customer-First Service', desc: 'Support at every step' },

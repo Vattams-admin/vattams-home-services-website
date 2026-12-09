@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BellRing, CheckCircle2, Loader2, ShieldCheck } from 'lucide-react';
 import { initFCM } from '@/lib/fcm';
+import { firebasePushConfigured } from '@/lib/firebase-config';
 
 type PushNotificationSetupProps = {
   userType: 'customer' | 'technician' | 'admin';
@@ -23,7 +24,7 @@ export default function PushNotificationSetup({
   // permission. This restores the device token after a fresh login/session
   // without prompting again or requiring the user to press the button twice.
   useEffect(() => {
-    if (typeof window === 'undefined' || !('Notification' in window) || Notification.permission !== 'granted') {
+    if (!firebasePushConfigured || typeof window === 'undefined' || !('Notification' in window) || Notification.permission !== 'granted') {
       return;
     }
     let cancelled = false;
@@ -82,7 +83,7 @@ export default function PushNotificationSetup({
     }
   };
 
-  if (permission === 'unsupported') return null;
+  if (!firebasePushConfigured || permission === 'unsupported') return null;
 
   return (
     <section

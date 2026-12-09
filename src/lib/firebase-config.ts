@@ -11,13 +11,17 @@ const firebaseConfig = {
   measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
-export const firebaseApp = initializeApp(firebaseConfig);
-
 export const firebaseVapidKey = import.meta.env.VITE_FIREBASE_VAPID_KEY;
+export const firebasePushConfigured = [
+  firebaseConfig.apiKey, firebaseConfig.projectId, firebaseConfig.messagingSenderId,
+  firebaseConfig.appId, firebaseVapidKey,
+].every((value) => typeof value === 'string' && value.trim().length > 0);
+const firebaseApp = firebasePushConfigured ? initializeApp(firebaseConfig) : null;
 
 let messagingInstance: Messaging | null = null;
 
 export async function getMessagingInstance(): Promise<Messaging | null> {
+  if (!firebaseApp) return null;
   if (messagingInstance) return messagingInstance;
   try {
     const supported = await isSupported();

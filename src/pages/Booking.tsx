@@ -240,12 +240,10 @@ export default function Booking() {
           .forEach((price) => { map[getCustomerPriceKey(price.service_category, price.service_type)] = price; });
         setCustomerServicePrices(map);
       }
-      if (catRes.error) {
-        setLoadError('Unable to load service categories. Please refresh the page or contact support.');
-      } else if (priceRes.error || customerPriceRes.error) {
-        setLoadError('Unable to load current service prices. Please refresh the page before booking.');
-      } else if (!featuredServices.length) {
-        setLoadError('No appliance service categories are available right now.');
+      if (!featuredServices.length) {
+        setLoadError('Online booking is temporarily unavailable for these appliance services.');
+      } else if (priceRes.data.length === 0 || customerPriceRes.data.length === 0) {
+        setLoadError('Online prices are not available right now.');
       }
       setLoading(false);
     }).catch((error) => {
@@ -554,16 +552,16 @@ export default function Booking() {
                 <div className="border-l-4 border-amber-400 bg-amber-50 p-4 sm:p-5">
                   <div className="font-semibold text-[#10182B]">We can’t load the booking catalogue yet</div>
                   <p className="mt-1 text-sm leading-6 text-amber-900">{loadError}</p>
-                  <p className="mt-2 text-xs leading-5 text-amber-900/80">Your request has not been submitted. Retry loading the live service catalogue before booking.</p>
-                  <button type="button" disabled={loading} onClick={() => { couponValidationRequest.current += 1; setValidatingCoupon(false); setCouponResult(null); setCouponCode(''); setLoading(true); setCatalogueRetryCount((count) => count + 1); }} className="mt-3 inline-flex min-h-10 items-center justify-center rounded-lg border border-amber-400 bg-white px-4 py-2 text-sm font-semibold text-amber-950 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2">
-                    {loading ? 'Retrying…' : 'Retry service catalogue'}
-                  </button>
-                  <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-                    <button type="button" onClick={() => window.location.reload()} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#0A132A] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#142342]">
-                      Retry catalogue
+                  <p className="mt-2 text-xs leading-5 text-amber-900/80">Your request has not been submitted. You can ask us for availability and a quote by call or WhatsApp.</p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <button type="button" disabled={loading} onClick={() => { couponValidationRequest.current += 1; setValidatingCoupon(false); setCouponResult(null); setCouponCode(''); setLoading(true); setCatalogueRetryCount((count) => count + 1); }} className="inline-flex min-h-11 items-center rounded-lg border border-amber-400 bg-white px-4 py-2 text-sm font-semibold text-amber-950 transition hover:bg-amber-100 disabled:opacity-60">
+                      {loading ? 'Retrying…' : 'Retry service catalogue'}
                     </button>
-                    <a href="tel:+916374068296" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#D4AF37]/45 bg-white px-5 py-3 text-sm font-semibold text-[#10182B] transition hover:bg-[#F8F4E5]">
-                      Contact VATTAMS support
+                    <a href="tel:+916374068296" className="inline-flex min-h-11 items-center rounded-lg border border-amber-400 bg-white px-4 py-2 text-sm font-semibold text-amber-950 hover:bg-amber-100">
+                      Call VATTAMS
+                    </a>
+                    <a href="https://wa.me/916374068296" className="inline-flex min-h-11 items-center rounded-lg bg-[#0A132A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#142342]">
+                      Ask on WhatsApp
                     </a>
                   </div>
                 </div>
@@ -573,7 +571,7 @@ export default function Booking() {
               <div className="flex justify-center py-16">
                 <Loader className="animate-spin text-navy-700" size={32} />
               </div>
-            ) : (
+            ) : loadError ? null : (
               <form onSubmit={handleSubmit} className="space-y-5">
                 {submitError && (
                   <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-4 sm:p-5">

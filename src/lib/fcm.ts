@@ -1,4 +1,5 @@
-import { getMessagingInstance, firebaseVapidKey } from './firebase-config';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from '@/lib/supabase';
+import { getMessagingInstance, firebaseVapidKey, firebasePushConfigured } from './firebase-config';
 import { getToken, onMessage, deleteToken, Messaging } from 'firebase/messaging';
 
 export interface FCMToken {
@@ -56,11 +57,11 @@ function sessionFor(userType: UserType): { token: string; id: string } | null {
 }
 
 async function fcmData(body: Record<string, unknown>): Promise<Record<string, unknown>> {
-  const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/fcm-data`, {
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/fcm-data`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
     },
     body: JSON.stringify(body),
   });
@@ -83,7 +84,7 @@ export async function registerFCMToken(
   token: string,
   deviceInfo?: string,
 ): Promise<boolean> {
-  if (!['customer', 'technician', 'admin'].includes(userType)
+  if (!firebasePushConfigured || !['customer', 'technician', 'admin'].includes(userType)
     || typeof userId !== 'string' || !userId.trim() || userId.length > 200
     || typeof token !== 'string' || !token.trim() || token.length > 4096
     || (deviceInfo !== undefined && (typeof deviceInfo !== 'string' || deviceInfo.length > 200))) {
@@ -334,6 +335,8 @@ export async function registerServiceWorker(): Promise<void> {
   } catch (err) {
     console.error('[sw] registration failed:', err);
   }
+
+  if (!firebasePushConfigured) return;
 
   // Firebase Cloud Messaging service worker: registered at a dedicated
   // narrow scope so it never takes control of page fetches away from

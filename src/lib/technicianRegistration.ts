@@ -1,3 +1,4 @@
+import { SUPABASE_ANON_KEY, SUPABASE_URL } from '@/lib/supabase';
 // Registration uploads are routed through the technician-auth Edge Function.
 
 export const TECHNICIAN_SERVICES = [
@@ -545,8 +546,8 @@ export function clearRegistrationDraft(): void {
     // ignore
   }
 }
-const TECHNICIAN_AUTH_URL = 'https://nfcibyprftnowaiwlxxc.supabase.co/functions/v1/technician-auth';
-const TECHNICIAN_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5mY2lieXByZnRub3dhaXdseHhjIiwiaWF0IjoxNzgzODgzMzk4LCJleHAiOjIwOTk0NTkzOTh9.5ZMjWYOuRBKNKG3ZonXXOBAfBapm54naphNXrHxq16k';
+const TECHNICIAN_AUTH_URL = `${SUPABASE_URL}/functions/v1/technician-auth`;
+const TECHNICIAN_ANON_KEY = SUPABASE_ANON_KEY;
 
 async function postTechnicianAuth(action: string, payload: Record<string, unknown>): Promise<Record<string, unknown>> {
   let response: Response;
