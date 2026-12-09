@@ -156,13 +156,13 @@ function prerenderSeoPages() {
 
       const servicesCanonical = `${baseUrl}/services`;
       const servicesBody = `<header><a href="/">VATTAMS Hybrid Service Marketplace</a>${serviceLinks}</header><main>
-        <h1>AC, Washing Machine and Refrigerator Service Prices</h1>
-        <p>Explore AC general service, installation, gas filling, pump water service and coil service, plus washing machine and refrigerator service.</p>
-        <p>Listed base prices and supported job types are loaded from the current service catalogue. Applicable GST and platform fees are displayed at checkout. Parts and additional work should be quoted separately and approved before proceeding.</p>
-        <section><h2>Air Conditioner Service</h2><p>Choose general service, installation, gas filling, pump water service or coil service.</p></section>
-        <section><h2>Washing Machine Service</h2><p>Request service for a washing machine and describe the issue during booking.</p></section>
-        <section><h2>Refrigerator Service</h2><p>Request refrigerator service and describe the symptoms to help route the job.</p></section>
-        <p><a href="/booking">Check appointment options and book</a></p></main>`;
+        <h1>AC Service Prices and Appliance Repair Quotes</h1>
+        <p>See listed AC rates and request an appliance inspection.</p>
+        <p>Repair inspection for AC, washing machine and refrigerator is ₹400 within 10 km. Ask us to confirm coverage and the final charges before booking.</p>
+        <section><h2>Air Conditioner Service</h2><p>See the listed general service, installation, uninstallation, deep cleaning and gas filling prices.</p></section>
+        <section><h2>Washing Machine Service</h2><p>Request an inspection. Repairs are quoted after diagnosis.</p></section>
+        <section><h2>Refrigerator Service</h2><p>Request an inspection. Repairs are quoted after diagnosis.</p></section>
+        <p><a href="/booking">Check your service options</a></p></main>`;
       const servicesSchema = {
         '@context': 'https://schema.org',
         '@type': 'ItemList',

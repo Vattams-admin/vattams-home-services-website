@@ -45,7 +45,7 @@ export default function Testimonials() {
             Appliance Service, With More Clarity
           </h2>
           <p className="text-gray-500 max-w-2xl mx-auto">
-            VATTAMS helps you choose the right job, review pricing and follow the booking process for AC, washing machine and refrigerator service.
+            Review the AC price list or request an inspection and repair quote for your washing machine or refrigerator.
           </p>
         </div>
 

@@ -1,3 +1,4 @@
+import { InspectionQuoteOptions } from '@/components/CustomerServicePriceCards';
 import BookingUpiPayment from '@/components/BookingUpiPayment';
 import { useState, useEffect, useRef } from 'react';
 import { Loader, CheckCircle, XCircle, Calendar, User, Phone, MapPin, Wrench, FileText, Clock, ArrowRight, LogIn, Receipt, LucideIcon, Tag, Briefcase, Sparkles } from 'lucide-react';
@@ -21,7 +22,8 @@ interface CustomerServicePrice {
 
 const getCustomerPriceKey = (category: string, type: string) => `${category}::${type}`;
 
-const customerCategoryOrder = ['AC Service', 'Washing Machine', 'Refrigerator'];
+// Washing machine and fridge repairs are quote-only, not fixed-price checkout.
+const customerCategoryOrder = ['AC Service'];
 const isCustomerBookingCategory = (name: string) => customerCategoryOrder.includes(name);
 const getCustomerCategoryLabel = (name: string) => name === 'AC Service' ? 'Air Conditioner (AC)' : name;
 
@@ -545,6 +547,8 @@ export default function Booking() {
               <div className="text-gold-700 text-xs">Ask our AI Assistant about services, pricing, or how booking works</div>
             </div>
           </button>
+
+          <div className="mb-5"><InspectionQuoteOptions /></div>
 
           <div className="premium-surface rounded-2xl border bg-white p-5 shadow-xl shadow-slate-900/[0.04] sm:p-7 md:p-9">
             {loadError && (

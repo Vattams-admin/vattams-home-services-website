@@ -1,3 +1,4 @@
+import { quoteOnlyAppliance, serviceEnquiryLink } from '@/lib/serviceEnquiries';
 import {
   useMemo,
   useState } from 'react';
@@ -60,8 +61,8 @@ type ServiceCategory = {
 
 const categories: ServiceCategory[] = [
   { name: 'AC Service & Repair', detail: 'Cleaning, installation, cooling faults and maintenance', group: 'Home essentials', icon: Wind, available: true },
-  { name: 'Refrigerator Repair', detail: 'Cooling, compressor diagnosis and appliance maintenance', group: 'Home essentials', icon: Refrigerator, available: true },
-  { name: 'Washing Machine Repair', detail: 'Washer, spin, drainage and installation assistance', group: 'Home essentials', icon: WashingMachine, available: true },
+  { name: 'Refrigerator Repair', detail: 'Cooling and compressor issues diagnosed before a repair quote', group: 'Home essentials', icon: Refrigerator },
+  { name: 'Washing Machine Repair', detail: 'Washer, spin and drainage issues diagnosed before a repair quote', group: 'Home essentials', icon: WashingMachine },
   { name: 'Microwave & Kitchen Appliances', detail: 'Microwave, chimney, dishwasher and kitchen appliances', group: 'Home essentials', icon: CookingPot },
   { name: 'Geyser & Water Heater', detail: 'Water heater diagnosis, installation and servicing', group: 'Home essentials', icon: Thermometer },
   { name: 'Electrical & Wiring', detail: 'Switches, lights, fans, wiring and fault diagnosis', group: 'Home essentials', icon: Zap },
@@ -150,6 +151,11 @@ export default function ServicesExpansionGrid() {
           {filtered.map((service) => {
             const Icon = service.icon;
             return <button key={service.name} type="button" onClick={() => {
+              const appliance = quoteOnlyAppliance(service.name);
+              if (appliance) {
+                window.open(serviceEnquiryLink(appliance), '_blank', 'noopener,noreferrer');
+                return;
+              }
               if (service.available) {
                 navigate('booking');
                 return;

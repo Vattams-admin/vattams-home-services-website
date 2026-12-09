@@ -8,7 +8,7 @@ import { useSEO } from '@/lib/seo';
 const SERVICE_FAQS = [
   {
     question: 'What is included in the displayed service price?',
-    answer: 'The listed amount is the starting base service price for the selected job type. Applicable GST and the customer platform fee are shown separately in the checkout breakdown before you confirm your booking.',
+    answer: 'The AC price list applies to the work named. Washing machine and refrigerator repair is quoted after inspection. Ask us to confirm the total before agreeing.',
   },
   {
     question: 'Are spare parts and additional repairs included?',
@@ -16,7 +16,7 @@ const SERVICE_FAQS = [
   },
   {
     question: 'How do I know the final amount before booking?',
-    answer: 'Choose your appliance and exact job type in the booking form. Review the base price, applicable GST, customer platform fee and any valid discount in the checkout breakdown before submitting the request.',
+    answer: 'For AC work, confirm availability and the total charge. For washing machine or refrigerator repairs, request an inspection and approve the repair quote before work starts.',
   },
   {
     question: 'Which services can I request?',
@@ -85,7 +85,7 @@ export default function Services() {
               Choose the Work You Need
             </h2>
             <p className="mt-2 text-sm md:text-base text-gray-600">
-              Only active catalogue prices are shown. If a price is unavailable, please confirm it with us before booking; we do not guess or invent prices. Checkout confirms applicable taxes, platform fees and discounts.
+              See the AC price list or request an inspection for a repair quote.
             </p>
           </div>
           <CustomerServicePriceCards variant="page" />

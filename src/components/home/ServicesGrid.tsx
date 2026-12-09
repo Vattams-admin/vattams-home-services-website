@@ -19,7 +19,7 @@ export default function ServicesGrid() {
             Essential care, <span className="text-[#A77E1B]">beautifully simplified.</span>
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">
-            Explore AC, washing machine and refrigerator service options. Review listed starting prices and confirm the applicable checkout charges before submitting a request.
+            See listed AC prices. Washing machine and refrigerator repair is quoted after inspection.
           </p>
         </div>
 

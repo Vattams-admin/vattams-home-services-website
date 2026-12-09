@@ -1,3 +1,4 @@
+import { quoteOnlyAppliance, serviceEnquiryLink } from '@/lib/serviceEnquiries';
 import { ArrowRight, Calendar, Phone, Home, Wind, Refrigerator, WashingMachine, Search, ShieldCheck, MapPin, Sparkles } from 'lucide-react';
 import { useRouter } from '@/lib/routerContext';
 import SocialLinks from '@/components/SocialLinks';
@@ -101,7 +102,11 @@ export default function Hero() {
               {serviceShortcuts.map((service) => (
                 <button
                   key={service.label}
-                  onClick={() => navigate('booking')}
+                  onClick={() => {
+                    const appliance = quoteOnlyAppliance(service.label);
+                    if (appliance) window.open(serviceEnquiryLink(appliance), '_blank', 'noopener,noreferrer');
+                    else navigate('booking');
+                  }}
                   className="group flex w-full items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.035] p-4 text-left transition duration-300 hover:border-[#D4AF37]/45 hover:bg-white/[0.075] sm:p-5"
                 >
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#D4AF37]/25 bg-gradient-to-br from-[#D4AF37]/20 to-[#D4AF37]/[0.04]">

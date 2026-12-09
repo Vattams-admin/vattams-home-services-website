@@ -15,7 +15,7 @@ export default function CTASection() {
           Premium Appliance Care. One Trusted Platform.
         </h2>
         <p className="text-navy-100/80 text-base md:text-lg mb-10 max-w-xl mx-auto">
-          Book AC, washing machine or refrigerator service with a clear, convenient doorstep experience.
+          Ask about AC service or request a washing machine or refrigerator inspection and repair quote.
         </p>
 
         <div className="max-w-2xl mx-auto bg-white/5 border border-white/10 rounded-2xl p-6 sm:p-8 flex flex-col items-center text-center">
