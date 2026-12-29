@@ -118,7 +118,7 @@ export default function Header() {
     'Account';
 
   return (
-    <header className="fixed top-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#e8e1d2] shadow-sm">
+    <header className="fixed top-0 inset-x-0 z-50 bg-[#080B12]/95 backdrop-blur-xl border-b border-white/10 shadow-[0_8px_30px_rgba(0,0,0,.28)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="h-16 md:h-20 flex items-center justify-between gap-3">
 
@@ -135,12 +135,12 @@ export default function Header() {
               className="h-10 md:h-12 w-auto object-contain"
             />
 
-            <div className="hidden sm:block text-left">
-              <div className="font-extrabold text-[#0b1f3a] text-base md:text-lg leading-tight">
+            <div className="block text-left">
+              <div className="font-extrabold text-white text-base md:text-lg leading-tight">
                 VATTAMS
               </div>
 
-              <div className="text-[10px] md:text-xs font-semibold text-[#a47c00] tracking-wider uppercase">
+              <div className="text-[10px] md:text-xs font-semibold text-[#FB923C] tracking-wider uppercase">
                 Hybrid Service Marketplace
               </div>
             </div>
@@ -156,8 +156,8 @@ export default function Header() {
                 className={[
                   'px-3 py-2 rounded-lg text-sm font-medium transition-colors',
                   page === item.page
-                    ? 'bg-[#0b1f3a] text-white'
-                    : 'text-gray-700 hover:bg-[#f8f4e8] hover:text-[#0b1f3a]',
+                    ? 'bg-[#F97316] text-white shadow-lg shadow-orange-950/30'
+                    : 'text-slate-200 hover:bg-[#111827]/10 hover:text-white',
                 ].join(' ')}
               >
                 {item.label}
@@ -167,7 +167,7 @@ export default function Header() {
             <button
               type="button"
               onClick={() => goTo('join-technician')}
-              className="px-3 py-2 rounded-lg text-sm font-semibold text-[#a47c00] hover:bg-[#f8f4e8]"
+              className="px-3 py-2 rounded-lg text-sm font-semibold text-[#FB923C] hover:bg-white/10"
             >
               Call Rate Jobs • Join
             </button>
@@ -178,7 +178,7 @@ export default function Header() {
 
             <a
               href="tel:+916374068296"
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#d8c58c] text-[#0b1f3a] text-sm font-medium hover:bg-[#f8f4e8]"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/15 text-white text-sm font-medium hover:bg-white/10"
             >
               <Phone size={15} />
               Call
@@ -188,7 +188,7 @@ export default function Header() {
               href="https://wa.me/916374068296"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-green-500 text-white text-sm font-medium hover:bg-green-600"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-green-600 text-white text-sm font-medium hover:bg-green-600"
             >
               <MessageCircle size={15} />
               WhatsApp
@@ -201,7 +201,7 @@ export default function Header() {
                 onClick={() =>
                   setAccountOpen((value) => !value)
                 }
-                className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#0b1f3a] text-white text-sm font-semibold hover:bg-[#132d50]"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#F97316] text-white text-sm font-semibold hover:bg-[#EA580C]"
               >
                 <User size={15} />
 
@@ -217,12 +217,12 @@ export default function Header() {
 
                   {customer ? (
                     <>
-                      <div className="px-4 py-3 border-b border-gray-100">
-                        <p className="font-bold text-gray-900 text-sm truncate">
+                      <div className="px-4 py-3 border-b border-white/10">
+                        <p className="font-bold text-white text-sm truncate">
                           {customerName}
                         </p>
 
-                        <p className="text-xs text-gray-500 truncate">
+                        <p className="text-xs text-slate-400 truncate">
                           {customer.mobile ||
                             customer.phone ||
                             customer.email ||
@@ -384,7 +384,7 @@ export default function Header() {
                 setMobileOpen(true);
                 setAccountOpen(false);
               }}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#0b1f3a] text-white text-sm font-bold shadow-sm"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#F97316] text-white text-sm font-bold shadow-sm"
               aria-label="Open Account"
             >
               <User size={16} />
@@ -397,7 +397,7 @@ export default function Header() {
               onClick={() =>
                 setMobileOpen((value) => !value)
               }
-              className="p-2 rounded-lg text-gray-700 hover:bg-[#f8f4e8]"
+              className="p-2 rounded-lg text-slate-200 hover:bg-white/10"
               aria-label={
                 mobileOpen
                   ? 'Close menu'
@@ -417,7 +417,7 @@ export default function Header() {
 
       {/* MOBILE MENU */}
       {mobileOpen && (
-        <div className="lg:hidden bg-white border-t border-[#e8e1d2] shadow-lg">
+        <div className="lg:hidden bg-[#0D111B] border-t border-white/10 shadow-2xl">
           <div className="max-h-[calc(100vh-64px)] overflow-y-auto px-4 py-3">
 
             {/* NAVIGATION */}
@@ -431,7 +431,7 @@ export default function Header() {
                     'w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left text-sm font-medium',
                     page === item.page
                       ? 'bg-[#0b1f3a] text-white'
-                      : 'text-gray-700 hover:bg-[#f8f4e8]',
+                      : 'text-slate-200 hover:bg-[#f8f4e8]',
                   ].join(' ')}
                 >
                   {item.page === 'home' ? (
@@ -459,10 +459,10 @@ export default function Header() {
             </div>
 
             {/* ACCOUNT */}
-            <div className="mt-4 border border-[#e8e1d2] rounded-xl overflow-hidden bg-blue-50/50">
+            <div className="mt-4 border border-white/10 rounded-xl overflow-hidden bg-[#151C29]">
 
-              <div className="px-4 py-3 bg-blue-50 border-b border-[#e8e1d2] flex items-center gap-2">
-                <User size={18} className="text-[#0b1f3a]" />
+              <div className="px-4 py-3 bg-[#1B2433] border-b border-white/10 flex items-center gap-2">
+                <User size={18} className="text-white" />
 
                 <span className="font-bold text-[#0b1f3a]">
                   Account
@@ -627,7 +627,7 @@ export default function Header() {
             <button
               type="button"
               onClick={() => goTo('booking')}
-              className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-[#0b1f3a] text-white text-sm font-bold hover:bg-[#132d50]"
+              className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-[#F97316] text-white text-sm font-bold hover:bg-[#EA580C]"
             >
               <CalendarCheck size={17} />
               Book a Service
