@@ -20,7 +20,7 @@ export default function Home() {
   });
 
   return (
-    <>
+    <div className="vattams-home-redesign">
       <Hero />
       <TrustStrip />
       <ServicesGrid />
@@ -69,6 +69,6 @@ export default function Home() {
       <CoverageArea />
       <Testimonials />
       <CTASection />
-    </>
+    </div>
   );
 }
