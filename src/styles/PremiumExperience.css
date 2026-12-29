@@ -80,3 +80,107 @@ main.premium-experience {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* VATTAMS home redesign: midnight + vivid orange, image-led bento cards */
+.vattams-home-redesign {
+  --vattams-accent: #F97316;
+  --vattams-accent-bright: #FB923C;
+  --vattams-ink: #080B12;
+  background: #080B12;
+}
+.vattams-home-redesign > section:not(:first-child) {
+  background-color: #0D111B !important;
+  color: #F8FAFC;
+}
+.vattams-home-redesign > section:nth-child(2n) {
+  background-color: #111827 !important;
+}
+.vattams-home-redesign h2,
+.vattams-home-redesign h3 { color: #F8FAFC; }
+.vattams-home-redesign p { text-wrap: pretty; }
+.vattams-home-redesign .vattams-service-bento { align-items: stretch; }
+.vattams-home-redesign .vattams-service-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem;
+  border-color: rgba(249,115,22,.24);
+  background: linear-gradient(155deg,#171D29 0%,#0D111B 78%);
+  color: #F8FAFC;
+  box-shadow: 0 16px 38px rgba(0,0,0,.28);
+}
+.vattams-home-redesign .vattams-service-photo {
+  position: relative;
+  height: 150px;
+  margin: -0.75rem -0.75rem .9rem;
+  overflow: hidden;
+  background: #202938;
+}
+.vattams-home-redesign .vattams-service-photo img {
+  width: 100%; height: 100%; object-fit: cover;
+  display: block;
+  transition: transform .45s ease;
+}
+.vattams-home-redesign .vattams-service-card:hover .vattams-service-photo img { transform: scale(1.045); }
+.vattams-home-redesign .vattams-photo-shade {
+  position:absolute; inset:35% 0 0;
+  background:linear-gradient(180deg,transparent,rgba(7,10,17,.72));
+}
+.vattams-home-redesign .vattams-service-card h3 { color:#fff; font-size:1.05rem; line-height:1.25; }
+.vattams-home-redesign .vattams-service-card p { color:#B8C0CE; }
+.vattams-home-redesign .vattams-service-card .bg-gold-50,
+.vattams-home-redesign .vattams-service-card .bg-orange-50 {
+  background:rgba(249,115,22,.10);
+  border-color:rgba(249,115,22,.25);
+}
+.vattams-home-redesign .vattams-service-card .text-navy-900,
+.vattams-home-redesign .vattams-service-card .text-navy-800 { color:#F8FAFC; }
+.vattams-home-redesign .vattams-service-card .text-gray-800 { color:#E5E7EB; }
+.vattams-home-redesign .vattams-service-card .text-gray-500 { color:#A7B0BF; }
+.vattams-home-redesign .vattams-service-card .border-gray-100 { border-color:rgba(255,255,255,.10); }
+.vattams-home-redesign .vattams-service-card button {
+  background:linear-gradient(120deg,#F97316,#EA580C);
+  border-color:#FB923C;
+  color:#fff;
+}
+.vattams-home-redesign .vattams-service-card button:hover { filter:brightness(1.08); }
+.vattams-home-redesign .vattams-service-card .text-orange-600 { color:#FB923C; }
+.vattams-home-redesign .vattams-service-card .bg-gradient-to-br { color:#fff; }
+@media (max-width: 640px) {
+  .vattams-home-redesign { overflow-x: clip; }
+  .vattams-home-redesign > section { width:100%; }
+  .vattams-home-redesign .vattams-service-bento {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:.65rem;
+  }
+  .vattams-home-redesign .vattams-service-card {
+    padding:.65rem;
+    border-radius:1rem;
+  }
+  .vattams-home-redesign .vattams-service-photo {
+    height:108px;
+    margin:-.65rem -.65rem .7rem;
+  }
+  .vattams-home-redesign .vattams-service-card h3 {
+    font-size:.88rem;
+    line-height:1.2;
+  }
+  .vattams-home-redesign .vattams-service-card p {
+    font-size:.72rem;
+    line-height:1.35;
+    min-height:3.1rem;
+  }
+  .vattams-home-redesign .vattams-service-card .text-2xl { font-size:1.2rem; }
+  .vattams-home-redesign .vattams-service-card .text-xs { font-size:.65rem; line-height:1.35; }
+  .vattams-home-redesign .vattams-service-card button,
+  .vattams-home-redesign .vattams-service-card a { font-size:.7rem; padding:.65rem .4rem; }
+  .vattams-home-redesign .vattams-service-card .vattams-service-photo + div + div { display:none; }
+  .vattams-home-redesign .vattams-service-card .min-h-\[3rem\] { min-height:2.7rem; }
+  .vattams-home-redesign section .mx-auto.max-w-7xl,
+  .vattams-home-redesign section .mx-auto.max-w-\[1440px\] {
+    max-width:100%; padding-left: .8rem; padding-right: .8rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vattams-home-redesign .vattams-service-photo img { transition:none; }
+}
