@@ -184,3 +184,87 @@ main.premium-experience {
 @media (prefers-reduced-motion: reduce) {
   .vattams-home-redesign .vattams-service-photo img { transition:none; }
 }
+
+/* Header + hero finishing pass */
+header.fixed.top-0 {
+  background:rgba(8,11,18,.96);
+  border-color:rgba(255,255,255,.10);
+  color:#f8fafc;
+}
+header.fixed.top-0 img { max-height:46px; }
+header.fixed.top-0 .account-item,
+header.fixed.top-0 .mobile-account-item { background:#111827; color:#e5e7eb; }
+header.fixed.top-0 .account-item:hover,
+header.fixed.top-0 .mobile-account-item:hover { background:#1f2937; color:#fb923c; }
+.vattams-home-redesign > section:first-child {
+  background:#080b12;
+}
+.vattams-home-redesign > section:first-child .vattams-hero-service-grid {
+  align-items:stretch;
+}
+.vattams-home-redesign > section:first-child .vattams-hero-service-tile {
+  min-height:190px;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:flex-start;
+  background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(255,255,255,.025));
+}
+@media(max-width:640px) {
+  header.fixed.top-0 > div { padding-left:.8rem; padding-right:.65rem; }
+  header.fixed.top-0 .h-16 { height:3.65rem; }
+  header.fixed.top-0 img { height:2.45rem; max-width:3.1rem; }
+  header.fixed.top-0 .text-base { font-size:1rem; }
+  header.fixed.top-0 .text-\\[10px\\] { font-size:8px; letter-spacing:.08em; }
+  header.fixed.top-0 button[aria-label="Open Account"] { padding:.55rem .65rem; font-size:.75rem; }
+  .vattams-home-redesign > section:first-child .mx-auto.grid {
+    min-height:auto !important;
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:1.25rem;
+    padding:1.5rem .8rem 2rem;
+  }
+  .vattams-home-redesign > section:first-child .max-w-3xl h1 {
+    font-size:clamp(2.1rem,10vw,3rem);
+    line-height:1.02;
+  }
+  .vattams-home-redesign > section:first-child .max-w-3xl > p.mt-6 {
+    margin-top:.8rem;
+    font-size:.82rem;
+    line-height:1.5rem;
+  }
+  .vattams-home-redesign > section:first-child .max-w-3xl > div.mt-8 {
+    margin-top:1rem;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+  }
+  .vattams-home-redesign > section:first-child .max-w-3xl > div.mt-8 button {
+    min-height:2.9rem;
+    padding:.65rem .5rem;
+    font-size:.72rem;
+    gap:.35rem;
+  }
+  .vattams-home-redesign > section:first-child .max-w-3xl > div.mt-7 { margin-top:.8rem; }
+  .vattams-home-redesign > section:first-child .mx-auto.w-full.max-w-xl { max-width:100%; }
+  .vattams-home-redesign > section:first-child .mx-auto.w-full.max-w-xl > div.relative.overflow-hidden {
+    border-radius:1.15rem;
+    padding:.85rem;
+  }
+  .vattams-home-redesign > section:first-child .mx-auto.w-full.max-w-xl h2 {
+    font-size:1.25rem;
+  }
+  .vattams-home-redesign > section:first-child .vattams-hero-service-tile {
+    min-height:0;
+    padding:.55rem;
+    border-radius:.9rem;
+  }
+  .vattams-home-redesign > section:first-child .vattams-hero-service-image {
+    height:5.4rem;
+    margin-bottom:.5rem;
+  }
+  .vattams-home-redesign > section:first-child .vattams-hero-service-tile .h-9.w-9 { display:none; }
+  .vattams-home-redesign > section:first-child .vattams-hero-service-tile .text-sm { font-size:.78rem; line-height:1.15rem; }
+  .vattams-home-redesign > section:first-child .vattams-hero-service-tile .text-\\[11px\\] { font-size:.64rem; line-height:.95rem; }
+  .vattams-home-redesign > section:first-child .mx-auto.w-full.max-w-xl > div.relative.overflow-hidden > div.mt-4.rounded-2xl { padding:.65rem; }
+  .vattams-home-redesign > section:first-child .mx-auto.w-full.max-w-xl > div.relative.overflow-hidden > div.mt-4.flex { gap:.5rem; }
+}
